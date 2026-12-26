@@ -40,7 +40,7 @@ library(tidyr)
 library(stringr)
 
 #### Function to extract "data" sheet from Excel files ####
-extract_data_sheets <- function(data_folder = "data_raw") {
+extract_data_sheets <- function(data_folder = "data_raw_V1.3") {
   
   # Check if the DATA folder exists
   if (!dir.exists(data_folder)) {
@@ -153,7 +153,7 @@ standardize_column_types <- function(data_list) {
 }
 
 # Function to combine all data sheets into one data frame
-combine_data_sheets <- function(data_folder = "data_raw") {
+combine_data_sheets <- function(data_folder = "data_raw_V1.3") {
   data_list <- extract_data_sheets(data_folder)
   
   if (is.null(data_list) || length(data_list) == 0) {
@@ -200,7 +200,7 @@ combine_data_sheets <- function(data_folder = "data_raw") {
 
 
 #### Extract and combine into one data frame ####
-combined_data <- combine_data_sheets("data_raw")
+combined_data <- combine_data_sheets("data_raw_V1.3")
 
 
 
@@ -451,22 +451,24 @@ data <- data |>
   
 
 #### Round data ####
-# Variables to round with round()
 data <- data |>
   mutate(
+    # Variables to round with round()
     across(c(gbif_id, N, si_altitude, st_density), \(x) round(x, 0)),
-    across(c(CO2, pl_DBH_mean, pl_height_mean, pl_age_mean,
+    across(c(CO2, pl_age_mean,
              soil_sand_perc, soil_silt_perc, soil_clay_perc,
-             soil_om_perc, soil_bulk_density), \(x) round(x, 1)),
+             soil_om_perc), \(x) round(x, 1)),
+    across(soil_bulk_density, \(x) round(x, 2)),
     across(c(si_lat, si_long, st_LAI, st_basal_area,
              wp_leaf_midday, wp_leaf_predawn, wp_soil,
              deltaWP, wp_soil_depth, VPD, E), \(x) round(x, 4)),
     across(c(wp_leaf_midday_standard_error, wp_leaf_predawn_standard_error,
              wp_soil_standard_error, gs, volumetric_water_content), \(x) round(x, 4)),
-    across(c(pl_LA_mean, pl_basal_area_mean), \(x) round(x, 4)),
+    
     # signif() for variables spanning orders of magnitude
     across(c(WaterFlux, WaterFlux_standard_error,
              k_original, k_original_standard_error,
+             pl_height_mean, pl_DBH_mean, pl_LA_mean, pl_basal_area_mean,
              pl_SA_mean, pl_huber_value_mean,
              k_plant_leaf, k_plant_sapwood, k_plant, k_plant_wood, k_plant_ground), \(x) signif(x, 4))
   )
@@ -477,4 +479,4 @@ data <- data.frame(lapply(data, function(x) {
 }))
 
 #### Write database ####
-readr::write_delim(data, file = "database_versions/KPLANT_database_V1.1.csv",delim = "\t")
+readr::write_delim(data, file = "database_versions/KPLANT_database_V1.3.csv",delim = "\t")
